@@ -9,7 +9,14 @@ import Arrow from "@/app/components/Arrow";
  * usan los buscadores para entender de qué trata la página enlazada, y es la
  * única señal interna que tenemos para repartir autoridad desde la portada.
  */
-type Entry = { to: RouteId; label: Record<Lang, string>; blurb: Record<Lang, string> };
+type Entry = {
+  to: RouteId;
+  label: Record<Lang, string>;
+  blurb: Record<Lang, string>;
+  /** Descripción de la portada: habla de resultado. 65 caracteres máximo
+   *  (2 líneas en la columna de 259 px, la tarjeta no cambia de altura). */
+  homeBlurb?: Record<Lang, string>;
+};
 
 const SERVICES: Entry[] = [
   {
@@ -19,6 +26,10 @@ const SERVICES: Entry[] = [
       es: "Sitios programados desde cero, sin plantillas ni constructores.",
       en: "Sites written from scratch, no templates and no builders.",
     },
+    homeBlurb: {
+      es: "Una web hecha para cómo vendes tú, no para una plantilla.",
+      en: "A website built for how you sell, not for a template.",
+    },
   },
   {
     to: "disenoWeb",
@@ -26,6 +37,10 @@ const SERVICES: Entry[] = [
     blurb: {
       es: "Diseño y código en el mismo equipo, pensado para móvil primero.",
       en: "Design and code in the same hands, built mobile-first.",
+    },
+    homeBlurb: {
+      es: "Diseño que lleva a tu cliente al botón de compra.",
+      en: "Design that leads your customer to the buy button.",
     },
   },
   {
@@ -37,6 +52,10 @@ const SERVICES: Entry[] = [
     blurb: {
       es: "Paneles internos, reservas, inventario e integraciones.",
       en: "Internal dashboards, bookings, inventory and integrations.",
+    },
+    homeBlurb: {
+      es: "Pedidos, citas e inventario sin hojas ni mensajes sueltos.",
+      en: "Orders, bookings and stock with no spreadsheets or stray texts.",
     },
   },
   {
@@ -56,6 +75,10 @@ const SERVICES: Entry[] = [
     blurb: {
       es: "Android e iPhone desde una sola base de código.",
       en: "Android and iPhone from a single codebase.",
+    },
+    homeBlurb: {
+      es: "Tu negocio en el teléfono de tus clientes, Android y iPhone.",
+      en: "Your business on your customers' phones, Android and iPhone.",
     },
   },
 ];
@@ -90,17 +113,75 @@ const SEGMENTS: Entry[] = [
   },
 ];
 
+/**
+ * «¿Te pasa esto?» (portada): el visitante se reconoce en el problema, y cada
+ * tarjeta termina en el enlace a la solución. Sustituye a «Para quién lo
+ * construimos» (empresas, consultoras y creadores), que no coincidía con el
+ * cliente ideal: negocio establecido, catálogo grande, ventas por WhatsApp y
+ * equipo que atiende. Las páginas de segmento siguen enlazadas desde el pie.
+ */
+type Problem = {
+  to: RouteId;
+  title: Record<Lang, string>;
+  /** 80 caracteres como máximo. */
+  text: Record<Lang, string>;
+  link: Record<Lang, string>;
+};
+
+const PROBLEMS: Problem[] = [
+  {
+    to: "tiendaWhatsapp",
+    title: {
+      es: "Te preguntan el precio todo el día",
+      en: "People ask for prices all day",
+    },
+    text: {
+      es: "Tu equipo pasa el día copiando precios y fotos en WhatsApp.",
+      en: "Your team spends the day copying prices and photos into WhatsApp.",
+    },
+    link: {
+      es: "Tienda con pedidos por WhatsApp",
+      en: "Store with WhatsApp ordering",
+    },
+  },
+  {
+    to: "desarrolloWeb",
+    title: {
+      es: "Tu catálogo no cabe en un PDF",
+      en: "Your catalog doesn't fit in a PDF",
+    },
+    text: {
+      es: "Cientos de productos, y el cliente se pierde antes de elegir.",
+      en: "Hundreds of products, and customers get lost before choosing.",
+    },
+    link: { es: "Desarrollo web a medida", en: "Custom web development" },
+  },
+  {
+    to: "empresas",
+    title: { es: "Tu web se quedó atrás", en: "Your website fell behind" },
+    text: {
+      es: "Tu negocio creció y tu web todavía parece la de cuando empezaste.",
+      en: "Your business grew and your site still looks like day one.",
+    },
+    link: { es: "Sitios web para empresas", en: "Websites for companies" },
+  },
+];
+
 const COPY = {
   es: {
     servicesTitle: "Lo que construimos",
+    homeServicesTitle: "Cómo lo logramos",
     segmentsTitle: "Para quién lo construimos",
+    problemsTitle: "¿Te pasa esto?",
     prices: "Cuánto cuesta una página web en República Dominicana",
     cases: "Casos de éxito con proyectos que puedes abrir y revisar",
     blog: "Artículos sobre precios y tecnología en el mercado dominicano",
   },
   en: {
     servicesTitle: "What we build",
+    homeServicesTitle: "How we make it happen",
     segmentsTitle: "Who we build it for",
+    problemsTitle: "Does this sound familiar?",
     prices: "What a website costs in the Dominican Republic",
     cases: "Case studies you can open and inspect yourself",
     blog: "Articles on pricing and technology in the Dominican market",
@@ -118,17 +199,37 @@ const COPY = {
  * El `<a>` ES la tarjeta, así que `focus-visible` va sobre él y el borde
  * completo marca el foco de teclado — no hace falta `focus-within`.
  */
-function LinkCards({ entries, lang }: { entries: Entry[]; lang: Lang }) {
+function LinkCards({
+  entries,
+  lang,
+  home = false,
+}: {
+  entries: Entry[];
+  lang: Lang;
+  home?: boolean;
+}) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul
+      className={
+        home
+          ? // Móvil: carrusel horizontal con la siguiente tarjeta asomando
+            // por el borde; la sección ocupa una pantalla en vez de cinco
+            // tarjetas apiladas. Desde `sm`, la rejilla de siempre.
+            "-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+          : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      }>
       {entries.map((entry, i) => (
         <li
           key={entry.to}
-          className="rise-in"
+          className={`rise-in ${home ? "w-[80%] shrink-0 snap-start sm:w-auto" : ""}`}
           style={{ animationDelay: `${i * 70}ms` }}>
           <Link
             href={pathFor(entry.to, lang)!}
-            className="group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-xl border border-grolow-light/12 bg-grolow-card p-5 transition-colors hover:border-grolow-cream/50 focus-visible:border-grolow-cream md:p-6">
+            className={`group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-xl border border-grolow-light/12 bg-grolow-card p-5 transition-[border-color,box-shadow] duration-300 focus-visible:border-grolow-cream md:p-6 ${
+              home
+                ? "hover:border-grolow-cream hover:shadow-[0_0_24px_-6px_var(--color-grolow-cream)]"
+                : "hover:border-grolow-cream/50"
+            }`}>
             {/* Filo de color que solo aparece al apuntar: da la señal de
                 interacción sin mover la tarjeta ni pedir una sombra. */}
             <span
@@ -140,12 +241,14 @@ function LinkCards({ entries, lang }: { entries: Entry[]; lang: Lang }) {
                 {entry.label[lang]}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-grolow-light/75">
-                {entry.blurb[lang]}
+                {(home && entry.homeBlurb ? entry.homeBlurb : entry.blurb)[lang]}
               </p>
             </div>
             <span
               aria-hidden="true"
-              className="text-lg font-bold text-grolow-cream transition-transform duration-300 group-hover:translate-x-1">
+              className={`text-lg font-bold text-grolow-cream transition-transform duration-300 ${
+                home ? "group-hover:translate-x-2" : "group-hover:translate-x-1"
+              }`}>
               <Arrow />
             </span>
           </Link>
@@ -155,20 +258,56 @@ function LinkCards({ entries, lang }: { entries: Entry[]; lang: Lang }) {
   );
 }
 
-export default function SiteLinksSection({ lang }: { lang: Lang }) {
+/** Tarjetas de «¿Te pasa esto?»: problema arriba, enlace a la solución abajo. */
+function ProblemCards({ lang }: { lang: Lang }) {
+  return (
+    <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+      {PROBLEMS.map((p) => (
+        <li
+          key={p.to + p.title.es}
+          className="flex flex-col rounded-xl border border-grolow-light/12 bg-grolow-card p-5 md:p-6">
+          <h3 className="font-display text-lg font-black uppercase leading-tight tracking-tight text-grolow-light md:text-xl">
+            {p.title[lang]}
+          </h3>
+          <p className="mt-2.5 text-sm leading-relaxed text-grolow-light/80">
+            {p.text[lang]}
+          </p>
+          <Link
+            href={pathFor(p.to, lang)!}
+            className="group mt-2 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-grolow-cream underline-offset-4 hover:underline">
+            {p.link[lang]}
+            <span className="transition-transform duration-300 group-hover:translate-x-1">
+              <Arrow />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function SiteLinksSection({
+  lang,
+  home = false,
+}: {
+  lang: Lang;
+  /** Portada: «Cómo lo logramos» con descripciones de resultado y
+   *  «¿Te pasa esto?» en lugar de los segmentos. */
+  home?: boolean;
+}) {
   const c = COPY[lang];
 
   return (
-    <section className="max-w-6xl mx-auto w-full px-6 md:px-8 py-16 md:py-24">
+    <section className="max-w-6xl mx-auto w-full px-6 md:px-8 py-14 md:py-24">
       <h2 className="font-display text-2xl md:text-4xl font-black uppercase text-grolow-light tracking-tight mb-8">
-        {c.servicesTitle}
+        {home ? c.homeServicesTitle : c.servicesTitle}
       </h2>
-      <LinkCards entries={SERVICES} lang={lang} />
+      <LinkCards entries={SERVICES} lang={lang} home={home} />
 
-      <h2 className="font-display text-2xl md:text-4xl font-black uppercase text-grolow-light tracking-tight mt-16 md:mt-20 mb-8">
-        {c.segmentsTitle}
+      <h2 className="font-display text-2xl md:text-4xl font-black uppercase text-grolow-light tracking-tight mt-14 md:mt-20 mb-6 md:mb-8">
+        {home ? c.problemsTitle : c.segmentsTitle}
       </h2>
-      <LinkCards entries={SEGMENTS} lang={lang} />
+      {home ? <ProblemCards lang={lang} /> : <LinkCards entries={SEGMENTS} lang={lang} />}
 
       <div className="mt-12 flex flex-col">
         <Link

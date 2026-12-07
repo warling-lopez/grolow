@@ -33,8 +33,8 @@ const STEPS: Step[] = [
     num: "01",
     title: { es: "Diagnóstico", en: "Diagnosis" },
     desc: {
-      es: "Nos sentamos sobre tu operación real: qué se hace a mano hoy, quién lo hace y cuánto tiempo cuesta. Salimos con un documento, no con una intuición. Parte del trabajo es decirte qué no conviene tocar.",
-      en: "We sit down with how you actually operate: what gets done by hand today, who does it, and what it costs in time. We leave with a document, not a hunch. Part of the job is telling you what to leave alone.",
+      es: "Vemos dónde se te van las ventas y el tiempo, y te lo entregamos por escrito.",
+      en: "We find where you're losing sales and time, and hand it to you in writing.",
     },
   },
   {
@@ -49,23 +49,25 @@ const STEPS: Step[] = [
     num: "03",
     title: { es: "Construcción", en: "Build" },
     desc: {
-      es: "Código propio y entregas parciales revisables. Ves el sistema funcionando por fases, no un PDF de avance. Si algo no encaja con tu proceso, se corrige ahí.",
-      en: "Custom code and reviewable partial deliveries. You see the system running phase by phase, not a progress PDF. If something doesn't fit your process, it gets fixed then.",
+      es: "Código propio y entregas por fases. Ves tu web funcionando, no un PDF de avance. Si algo no encaja con tu proceso, se corrige ahí.",
+      en: "Custom code, delivered in phases. You see your website working, not a progress PDF. If something doesn't fit your process, it gets fixed then.",
     },
   },
   {
     num: "04",
     title: { es: "Puesta en marcha", en: "Go live" },
     desc: {
-      es: "Publicación, datos migrados y tu equipo formado. El repositorio queda a tu nombre: sin licencias mensuales y sin quedarte atrapado con nosotros.",
-      en: "Launch, data migrated and your team trained. The repository is yours: no monthly licences, and no being locked in with us.",
+      // Antes decía «sin licencias mensuales», que se leía como «no hay pago
+      // mensual». La mensualidad existe (US$45) y se dice claro.
+      es: "Publicación, datos migrados y tu equipo formado. El código es tuyo, y por US$45 al mes tu web se mantiene rápida, segura y con respaldo.",
+      en: "Launch, data migrated and your team trained. The code is yours, and for US$45 a month your site stays fast, secure and backed up.",
     },
   },
 ];
 
 const COPY = {
-  en: { heading: "OUR", headingAccent: "METHOD.", label: "How we work", prev: "Previous step", next: "Next step" },
-  es: { heading: "NUESTRO", headingAccent: "MÉTODO.", label: "Cómo trabajamos", prev: "Paso anterior", next: "Paso siguiente" },
+  en: { heading: "THIS IS", headingAccent: "HOW WE WORK.", label: "Our method", prev: "Previous step", next: "Next step" },
+  es: { heading: "ASÍ", headingAccent: "TRABAJAMOS.", label: "Nuestro método", prev: "Paso anterior", next: "Paso siguiente" },
 } as const;
 
 export default function ProcessSection({ lang }: { lang: Lang }) {
@@ -75,12 +77,12 @@ export default function ProcessSection({ lang }: { lang: Lang }) {
     <section
       id="proceso"
       className="method-section w-full bg-grolow-dark border-y border-grolow-light/10">
-      <div className="max-w-6xl mx-auto w-full px-6 md:px-8 py-20 md:py-28">
+      <div className="max-w-6xl mx-auto w-full px-6 md:px-8 py-16 md:py-28">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-grolow-light/75 mb-4">
           {c.label}
         </p>
 
-        <h2 className="font-display text-[clamp(2rem,7vw,3.5rem)] font-extrabold text-grolow-light tracking-tighter uppercase leading-[0.95] mb-14 md:mb-20">
+        <h2 className="font-display text-[clamp(2rem,7vw,3.5rem)] font-extrabold text-grolow-light tracking-tighter uppercase leading-[0.95] mb-10 md:mb-20">
           <LetterReveal text={c.heading} />{" "}
           <LetterReveal
             text={c.headingAccent}
@@ -101,7 +103,7 @@ export default function ProcessSection({ lang }: { lang: Lang }) {
             sigue siendo del visitante; esto solo lo aprovecha. La versión
             anterior de esta sección secuestraba ~4.000px de scroll para
             enseñar tres tarjetas, y eso es justo lo que se quitó. */}
-        <MethodRail label={c.label} prevLabel={c.prev} nextLabel={c.next}>
+        <MethodRail label={c.label} prevLabel={c.prev} nextLabel={c.next} count={STEPS.length}>
           <ol className="method-track flex gap-4">
             {STEPS.map((step) => (
               <li

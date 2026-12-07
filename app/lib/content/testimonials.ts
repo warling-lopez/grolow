@@ -35,6 +35,22 @@ export type Testimonial = {
 
 export const TESTIMONIALS: Testimonial[] = [];
 
+/**
+ * Testimonio por caso de la portada. El de LaPerfum va en el bloque de casos,
+ * en una tarjeta turquesa del mismo tamaño que las demás, en el sitio que
+ * ocupaba «Warling Dev». Mientras esté vacío, la tarjeta no se pinta.
+ *
+ * PENDIENTE: pedirle al dueño de LaPerfum una o dos frases, con permiso para
+ * usar su nombre y el del negocio. Forma:
+ *   laperfum: {
+ *     quote: { es: "…", en: "…" },
+ *     name: "Nombre Apellido",
+ *     role: { es: "Dueño de LaPerfum", en: "Owner of LaPerfum" },
+ *     url: "https://laperfum1.com/",
+ *   },
+ */
+export const CASE_TESTIMONIALS: Partial<Record<"laperfum", Testimonial>> = {};
+
 export const COPY = {
   es: {
     label: "Clientes",

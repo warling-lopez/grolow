@@ -57,3 +57,25 @@ export function trackWhatsAppClick(source: string, placement: string): void {
     // está bloqueado por una extensión, el clic sigue su curso.
   }
 }
+
+/** Evento de formulario enviado, igual en las tres herramientas. */
+const LEAD_EVENT = "lead_form_submit";
+
+/**
+ * Registra un envío correcto del formulario de contacto.
+ *
+ * El formulario ya no navega a `/gracias`: confirma en la misma pantalla.
+ * Si alguna conversión se medía por la visita a `/gracias`, a partir de ahora
+ * tiene que medirse con este evento.
+ */
+export function trackLeadSubmit(source: string, service: string): void {
+  if (typeof window === "undefined") return;
+  const props = { source, service };
+  try {
+    window.gtag?.("event", LEAD_EVENT, props);
+    window.plausible?.(LEAD_EVENT, { props });
+    window.umami?.track(LEAD_EVENT, props);
+  } catch {
+    // La analítica nunca debe romper el envío.
+  }
+}

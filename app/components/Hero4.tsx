@@ -66,94 +66,91 @@ const Accent = ({ children }: { children: React.ReactNode }) => (
   <span className="text-grolow-brand-bright">{children}</span>
 );
 
+/**
+ * Copy del hero y del dial.
+ *
+ * El titular vende el resultado (pedidos sin contestar), no la herramienta.
+ * Cuatro líneas de 10, 6, 9 y 10 caracteres: Bebas Neue admite ~11 por línea
+ * al tamaño del hero, así que el bloque conserva la altura que tenía con
+ * «CONSTRUIMOS / SISTEMAS DE / OPERACIÓN / A MEDIDA.». El turquesa marca lo
+ * que gana el cliente (líneas 2 y 3).
+ *
+ * Como el titular ya no lleva palabras de búsqueda, la etiqueta de encima
+ * («Estudio de diseño y desarrollo web · Santo Domingo») es la que las carga.
+ */
 const COPY = {
   en: {
-    title: (
-      <>
-        <span className="block">We build</span>
-        <span className="block">
-          the <Accent>system</Accent>
-        </span>
-        <span className="block">your business</span>
-        <span className="block">runs on.</span>
-      </>
-    ),
-    subtitle: (
-      <>
-        Internal dashboards, inventory, scheduling and client portals. For when
-        the business has outgrown the spreadsheet and the WhatsApp group.{" "}
-        <span className="text-white">
-          Custom code, built on how you actually work.
-        </span>
-      </>
-    ),
+    eyebrow: "Web design & development studio · Santo Domingo",
+    lines: ["Your shop", "sells,", "even when", "you're off."],
+    subtitle:
+      "We design the website that answers prices, takes orders and runs your operation, so you and your team stop doing it by hand.",
     ctas: [
       {
-        label: "Book a diagnosis",
+        label: "See what I can improve",
         href: "#contacto",
         variant: "solid" as const,
       },
       {
-        label: "Systems in production",
+        label: "See real cases",
         href: "#casos",
         variant: "outline" as const,
       },
     ],
-    dialTitle: (
-      <>
-        We are <Accent>good</Accent> at
-      </>
-    ),
+    dialTitleA: "What's going to",
+    dialTitleB: "change",
     // Orden de las agujas del reloj empezando arriba: N, E, S, O.
-    services: ["Dashboards", "Inventory", "Scheduling", "Portals"],
+    services: [
+      {
+        label: "Orders",
+        line: "They reach your WhatsApp ready, not in 15 messages.",
+      },
+      { label: "Inventory", line: "It updates while you sell." },
+      { label: "Bookings", line: "They schedule themselves, no calls." },
+      { label: "Prices", line: "Your customers see them without asking." },
+    ],
   },
   es: {
-    title: (
-      <>
-        <span className="block">Construimos</span>
-        <Accent>
-          <span className="block">sistemas de</span>
-          <span className="block">operación</span>
-        </Accent>
-        <span className="block">a medida.</span>
-      </>
-    ),
-    subtitle: (
-      <>
-        Experiencias digitales centradas en el cliente que alinean estrategia,
-        diseño y tecnología.{" "}
-        <span className="text-white">
-          Creadas para escalar. Diseñadas para perdurar.
-        </span>
-      </>
-    ),
+    eyebrow: "Estudio de diseño y desarrollo web · Santo Domingo",
+    lines: ["Tu negocio", "vende,", "aunque no", "contestes."],
+    subtitle:
+      "Diseñamos la web que responde precios, toma pedidos y ordena tu operación, para que tú y tu equipo dejen de hacerlo a mano.",
     ctas: [
       {
-        label: "Agendar diagnóstico",
+        label: "Ver qué puedo mejorar",
         href: "#contacto",
         variant: "solid" as const,
       },
       {
-        label: "Sistemas en producción",
+        label: "Ver casos reales",
         href: "#casos",
         variant: "outline" as const,
       },
     ],
-    dialTitle: (
-      <>
-        Lo que hacemos <Accent>bien</Accent>
-      </>
-    ),
-    services: ["Paneles", "Inventario", "Reservas", "Portales"],
+    dialTitleA: "Lo que va a",
+    dialTitleB: "cambiar",
+    services: [
+      {
+        label: "Pedidos",
+        line: "Te llegan armados al WhatsApp, no en 15 mensajes.",
+      },
+      { label: "Inventario", line: "Se actualiza mientras vendes." },
+      { label: "Citas", line: "Se agendan solas, sin llamadas." },
+      { label: "Precios", line: "Tu cliente los ve sin tener que preguntar." },
+    ],
   },
 } as const;
 
+/** Líneas del titular en turquesa (0-based): «VENDE, / AUNQUE NO». */
+const ACCENT_LINES = new Set([1, 2]);
+
 /**
  * Ancho de la línea más larga del título en em (Bebas Neue + tracking-tight),
- * con ~3% de margen. Medido con las métricas de la fuente:
- * ES «CONSTRUIMOS» 3,98em · EN «YOUR BUSINESS» 4,34em.
- * El h1 toma `100cqi / TITLE_FIT`: la línea más larga ocupa todo el ancho de
- * su columna. Si cambia el copy del título, hay que volver a medir.
+ * con ~3% de margen. El h1 toma `100cqi / TITLE_FIT`.
+ *
+ * Se conservan los valores medidos con el titular anterior («CONSTRUIMOS»
+ * 3,98em · «YOUR BUSINESS» 4,34em) a propósito: el titular nuevo tiene líneas
+ * más cortas y la guía pide que conserve el mismo cuerpo y la misma altura
+ * (80 px en móvil, ~107 px en escritorio), no que crezca hasta llenar el ancho.
  */
 const TITLE_FIT = { es: 4.1, en: 4.47 } as const;
 
@@ -206,7 +203,43 @@ const posterSrcSet = (src: string) =>
     `${src} 640w`,
   ].join(", ");
 /** Ancho que ocupa el logo en el hero: el de los huecos de móvil y desktop. */
-const POSTER_SIZES = "(min-width: 1024px) min(30vh, 15vw), min(52vw, 300px)";
+const POSTER_SIZES = "(min-width: 1024px) min(30vh, 15vw), min(48vw, 200px)";
+
+/**
+ * Hover magnético de los botones del hero: el botón se inclina hacia el
+ * cursor. Solo con ratón (`pointer: fine`) y sin «reducir movimiento»; en
+ * táctil no se engancha nada. Mueve solo `transform`.
+ */
+function useMagnetic(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const buttons = Array.from(el.querySelectorAll<HTMLElement>(".magnetic"));
+    const offs = buttons.map((b) => {
+      const move = (e: PointerEvent) => {
+        const r = b.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        b.style.transform = `translate3d(${dx * 0.18}px, ${dy * 0.3}px, 0)`;
+      };
+      const leave = () => {
+        b.style.transform = "";
+      };
+      b.style.transition =
+        "transform 250ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms, border-color 150ms";
+      b.addEventListener("pointermove", move);
+      b.addEventListener("pointerleave", leave);
+      return () => {
+        b.removeEventListener("pointermove", move);
+        b.removeEventListener("pointerleave", leave);
+        b.style.transform = "";
+      };
+    });
+    return () => offs.forEach((off) => off());
+  }, [root]);
+}
 
 /** Inclinación fija de la cámara. min = max → solo se puede girar en horizontal. */
 const PHI = "80deg";
@@ -537,16 +570,85 @@ function DialRing({ rotate }: { rotate: MotionValue<number> }) {
   );
 }
 
-/** Posición de cada etiqueta: N, E, S, O. */
+/**
+ * Posición de cada etiqueta: N, E, S, O. El dial solo se pinta en escritorio
+ * (en móvil va la lista de `ChangeList`), así que las etiquetas laterales van
+ * siempre fuera del anillo y ya no chocan con el logo del centro.
+ */
 const LABEL_POS = [
   "left-1/2 top-0 -translate-x-1/2 -translate-y-[170%]",
-  // E y O: dentro del anillo solo en móvil (el punto sobre la línea, a 4% del
-  // borde porque el radio es 46), que es donde se salían de la pantalla. A
-  // partir de `lg` vuelven a su sitio de siempre, fuera del anillo.
-  "right-[4%] top-1/2 flex-row-reverse translate-x-[5px] -translate-y-1/2 lg:left-full lg:right-auto lg:flex-row lg:translate-x-[-10px]",
+  "left-full top-1/2 -translate-y-1/2 translate-x-[-10px]",
   "left-1/2 top-full -translate-x-1/2 translate-y-[70%]",
-  "left-[4%] top-1/2 translate-x-[-5px] -translate-y-1/2 lg:right-full lg:left-auto lg:flex-row-reverse lg:translate-x-[10px]",
+  "right-full top-1/2 flex-row-reverse -translate-y-1/2 translate-x-[10px]",
 ];
+
+type ChangeItem = { readonly label: string; readonly line: string };
+
+/**
+ * «Lo que va a cambiar» en móvil: lista vertical que se ilumina al hacer
+ * scroll. Cada etiqueta lleva su frase debajo. Sustituye al dial fijado, que
+ * en móvil costaba 260vh de scroll (2,111 px) y hacía chocar «PORTALES» e
+ * «INVENTARIO» con el logo del centro.
+ *
+ * Se enciende el elemento que cruza la franja central de la pantalla. Solo
+ * cambia el color (sin movimiento), así que no hace falta otra rama para
+ * `prefers-reduced-motion`.
+ */
+function ChangeList({ items }: { items: readonly ChangeItem[] }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [lit, setLit] = useState(0);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            setLit(Number((e.target as HTMLElement).dataset.i));
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    list.querySelectorAll("li").forEach((li) => io.observe(li));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <ol
+      ref={listRef}
+      className="relative mx-auto mt-10 max-w-sm space-y-8 border-l border-dashed border-grolow-brand-bright/40 pl-7">
+      {items.map((item, i) => {
+        const on = lit === i;
+        return (
+          <li key={item.label} data-i={i} className="relative">
+            <span
+              aria-hidden="true"
+              className={`absolute -left-[33px] top-2 h-2.5 w-2.5 rounded-full transition-all duration-300 ${
+                on
+                  ? "bg-grolow-brand-bright shadow-[0_0_14px_rgba(6,224,218,0.8)]"
+                  : "bg-grolow-brand"
+              }`}
+            />
+            <p
+              className={`font-display text-2xl uppercase leading-none tracking-wide transition-colors duration-300 ${
+                on ? "text-white" : "text-white/45"
+              }`}>
+              {item.label}
+            </p>
+            <p
+              className={`mt-2 text-base leading-relaxed transition-colors duration-300 ${
+                on ? "text-white/90" : "text-white/55"
+              }`}>
+              {item.line}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Hero4                                                               */
@@ -567,13 +669,15 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
  * Fracción del recorrido fijado en la que el anillo completa su vuelta. El
- * resto es una pausa quieta antes de la transición a «Nuestro método»: la
- * captura de la rotura se toma ahí, así que el dial tiene que estar ya en su
- * estado final (anillo a 360°, aguja en el primer servicio).
+ * resto es una pausa quieta con el dial en su estado final (anillo a 360°,
+ * aguja en el primer resultado) antes de que entren los casos.
  */
 const DIAL_SPIN_END = 0.85;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+/** Mismo corte que `lg` de Tailwind: dial, logo viajero y 3D solo desde aquí. */
+const DESKTOP_QUERY = "(min-width: 1024px)";
 
 export default function Hero4({
   title,
@@ -589,26 +693,42 @@ export default function Hero4({
   const heroRef = useRef<HTMLElement>(null);
   const dialSectionRef = useRef<HTMLElement>(null);
   const deskSlotRef = useRef<HTMLDivElement>(null);
-  const mobileSlotRef = useRef<HTMLDivElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
-  const [geo, setGeo] = useState<Geometry | null>(null);
+  const [measured, setGeo] = useState<Geometry | null>(null);
   const poster = model.replace(/\.glb$/, "-poster.webp");
   const [active, setActive] = useState(0);
 
+  // En móvil no hay dial fijado ni logo que viaje: el logo es un póster
+  // estático detrás del titular y el modelo 3D (three.js, ~340 KB) no se
+  // descarga. Empieza en `false` para que el HTML del servidor sea el móvil.
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const sync = () => setDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // Medidas válidas solo en escritorio (en móvil no hay logo viajero).
+  const geo = desktop ? measured : null;
+
   const { scrollY } = useScroll();
+  useMagnetic(heroRef);
 
   // Medidas de layout (sin transformaciones ni scroll de por medio): se
   // recalculan al cambiar el tamaño de cualquiera de las piezas.
   useLayoutEffect(() => {
+    if (!desktop) return;
     const measure = () => {
       const wrap = wrapRef.current;
       const hero = heroRef.current;
       const section = dialSectionRef.current;
       const dial = dialRef.current;
-      const slot = [deskSlotRef.current, mobileSlotRef.current].find(
-        (el) => el && el.offsetWidth > 0,
-      );
-      if (!wrap || !hero || !section || !dial || !slot) return;
+      const slot = deskSlotRef.current;
+      if (!wrap || !hero || !section || !dial || !slot || !slot.offsetWidth) {
+        return;
+      }
 
       const wrapRect = wrap.getBoundingClientRect();
       const slotRect = slot.getBoundingClientRect();
@@ -638,20 +758,15 @@ export default function Hero4({
 
     measure();
     const ro = new ResizeObserver(measure);
-    [
-      wrapRef,
-      heroRef,
-      dialSectionRef,
-      dialRef,
-      deskSlotRef,
-      mobileSlotRef,
-    ].forEach((r) => r.current && ro.observe(r.current));
+    [wrapRef, heroRef, dialSectionRef, dialRef, deskSlotRef].forEach(
+      (r) => r.current && ro.observe(r.current),
+    );
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [desktop]);
 
   /** 0 → 1 mientras el logo viaja del hero al dial. */
   const travel = useTransform(scrollY, (y) =>
@@ -675,12 +790,33 @@ export default function Hero4({
   const spin = useTransform(pin, (p) => clamp01(p / DIAL_SPIN_END));
   const ringRotate = useTransform(spin, (p) => (reduce ? 0 : p * 360));
 
-  // La aguja arranca arriba (N) y da una vuelta: cada cuarto enciende un servicio.
+  // La aguja arranca arriba (N) y da una vuelta: cada cuarto enciende un
+  // resultado, y con él cambia la frase de debajo.
   useMotionValueEvent(spin, "change", (p) => {
     setActive(Math.round(p * 4) % 4);
   });
 
-  const resolvedTitle = title ?? t.title;
+  const resolvedTitle =
+    title ??
+    t.lines.map((line, i) => (
+      // Máscara: la línea recorta a su hijo, que entra desde abajo (CSS en
+      // home-theme.css, solo transform). El texto es real desde el primer
+      // pintado, que es lo que mide el LCP.
+      <span key={line} className="hero-line block">
+        <span
+          className={`hero-line__inner inline-block ${
+            ACCENT_LINES.has(i) ? "text-grolow-brand-bright" : ""
+          }`}
+          style={{ "--line": i } as React.CSSProperties}>
+          {line}
+          {/* Cursor de escritura, como quien está tecleando un WhatsApp.
+              Solo escritorio y solo decoración. */}
+          {i === t.lines.length - 1 && (
+            <span aria-hidden="true" className="hero-caret hidden lg:inline-block" />
+          )}
+        </span>
+      </span>
+    ));
   const resolvedSubtitle = subtitle ?? t.subtitle;
   const resolvedCtas =
     ctas ??
@@ -706,7 +842,7 @@ export default function Hero4({
       {/* ================= HERO ================= */}
       <section
         ref={heroRef}
-        className="relative min-h-screen w-full overflow-hidden">
+        className="relative min-h-svh w-full overflow-hidden lg:min-h-screen">
         {/* ---------- Hexágonos (esquina inferior derecha) ---------- */}
         <div
           className="pointer-events-none absolute bottom-[4%] right-[3%] hidden w-[22vw] max-w-sm lg:block"
@@ -714,18 +850,34 @@ export default function Hero4({
           <HexGrid reduce={reduce} />
         </div>
 
-        <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 gap-8 px-6 pb-16 pt-28 lg:max-w-none lg:grid-cols-2 lg:gap-0 lg:px-0 lg:pb-24 lg:pt-36">
+        {/* En móvil todo el bloque —etiqueta, titular, subtítulo y botón
+            principal— cabe en 812 px: sin hueco de 250 px para el logo. */}
+        <div className="relative z-10 mx-auto grid min-h-svh w-full max-w-7xl grid-cols-1 content-center gap-6 px-6 pb-8 pt-20 lg:min-h-screen lg:max-w-none lg:grid-cols-2 lg:content-stretch lg:gap-0 lg:px-0 lg:pb-24 lg:pt-36">
           {/* ---------- Columna izquierda: rótulo ---------- */}
           {/* `@container`: el h1 mide su tamaño contra el ancho de esta
               columna (100cqi), no contra el de la pantalla. */}
-          <div className="@container flex flex-col items-start lg:items-end lg:justify-center lg:pl-[4vw] lg:pr-[3vw]">
+          <div className="@container relative flex flex-col items-start lg:items-end lg:justify-center lg:pl-[4vw] lg:pr-[3vw]">
+            {/* Logo en móvil: pequeño y detrás del titular, con baja
+                opacidad. Es el mismo póster del 3D, sin three.js. */}
+            <div
+              className="pointer-events-none absolute -right-3 top-8 aspect-square w-[min(48vw,200px)] opacity-25 lg:hidden"
+              aria-hidden="true">
+              <SlotPoster src={poster} hidden={false} />
+            </div>
+
+            {/* Etiqueta SEO: carga «diseño y desarrollo web» y la ciudad, que
+                el titular ya no lleva. */}
+            <p className="relative mb-4 max-w-[34ch] font-mono text-xs uppercase leading-relaxed tracking-widest text-white/70 lg:mb-6 lg:text-right">
+              {t.eyebrow}
+            </p>
+
             {/* Tamaño = lo que permita el ancho (la línea más larga llena la
                 columna) o el alto, lo que sea menor: en móvil el rótulo no
                 pasa del 60% de la pantalla; en escritorio, de lo que queda
                 bajo el header. 3.44 = 4 líneas × leading 0.86. */}
             <h1
               lang={lang}
-              className={`font-h1 w-full whitespace-nowrap uppercase leading-[0.86] tracking-tight text-white text-left lg:text-right [--cap:calc(60svh_/_3.44)] lg:[--cap:calc((100svh_-_13rem)_/_3.44)]`}
+              className={`relative font-h1 w-full whitespace-nowrap uppercase leading-[0.86] tracking-tight text-white text-left lg:text-right [--cap:calc(60svh_/_3.44)] lg:[--cap:calc((100svh_-_13rem)_/_3.44)]`}
               style={
                 {
                   "--fit": TITLE_FIT[lang],
@@ -734,14 +886,6 @@ export default function Hero4({
               }>
               {resolvedTitle}
             </h1>
-          </div>
-
-          {/* ---------- Hueco del logo en móvil ---------- */}
-          <div
-            ref={mobileSlotRef}
-            className="relative -my-6 mx-auto aspect-square w-[min(52vw,300px)] lg:hidden"
-            aria-hidden="true">
-            <SlotPoster src={poster} hidden={!!geo} />
           </div>
 
           {/* ---------- Columna derecha: logo + texto + CTAs ---------- */}
@@ -756,19 +900,21 @@ export default function Hero4({
               <SlotPoster src={poster} hidden={!!geo} />
             </div>
 
-            <p className="max-w-md text-[clamp(1rem,4.2vw,1.25rem)] font-light leading-relaxed text-white/70">
+            <p className="max-w-md text-[clamp(1rem,4.2vw,1.25rem)] font-light leading-relaxed text-white/80">
               {resolvedSubtitle}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-start gap-3">
+            {/* Móvil: los dos a ancho completo, uno debajo del otro. */}
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start lg:mt-8">
               {resolvedCtas.map((cta) => (
                 <a
                   key={cta.href}
                   href={cta.href}
+                  data-float-avoid
                   className={
                     cta.variant === "solid"
-                      ? "group inline-flex items-center justify-center gap-4 bg-grolow-brand-bright px-5 sm:px-7 py-4 text-sm font-bold uppercase tracking-widest sm:tracking-[0.18em] text-black transition-colors hover:bg-white whitespace-nowrap"
-                      : "group inline-flex items-center justify-center gap-4 border border-white/25 px-5 sm:px-7 py-4 text-sm font-bold uppercase tracking-widest sm:tracking-[0.18em] text-white transition-colors hover:border-white whitespace-nowrap"
+                      ? "magnetic group inline-flex min-h-12 w-full items-center justify-center gap-4 bg-grolow-brand-bright px-5 py-4 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-white sm:w-auto sm:px-7 sm:tracking-[0.18em] whitespace-nowrap"
+                      : "magnetic group inline-flex min-h-12 w-full items-center justify-center gap-4 border border-white/25 px-5 py-4 text-sm font-bold uppercase tracking-widest text-white transition-colors hover:border-white sm:w-auto sm:px-7 sm:tracking-[0.18em] whitespace-nowrap"
                   }>
                   {cta.label}
                   <span className="transition-transform group-hover:translate-x-1">
@@ -781,33 +927,48 @@ export default function Hero4({
         </div>
       </section>
 
-      {/* ================= DIAL ================= */}
+      {/* ================= LO QUE VA A CAMBIAR · móvil ================= */}
+      <section
+        id="lo-que-va-a-cambiar"
+        className="relative w-full px-6 py-14 lg:hidden">
+        <h2 className="font-display text-center uppercase leading-[0.95] tracking-tight text-white text-[clamp(2.5rem,12vw,4rem)]">
+          <span className="block">{t.dialTitleA}</span>
+          <Accent>
+            <span className="block">{t.dialTitleB}</span>
+          </Accent>
+        </h2>
+        <ChangeList items={t.services} />
+      </section>
+
+      {/* ================= DIAL · escritorio ================= */}
       {/* El alto extra es el recorrido de scroll durante el que el dial se
           queda fijado y el anillo da su vuelta. */}
-      <section ref={dialSectionRef} className="relative h-[260vh] w-full">
+      <section
+        ref={dialSectionRef}
+        className="relative hidden h-[260vh] w-full lg:block">
         <div
           id="lo-que-hacemos-bien"
           className="sticky top-0 h-screen w-full overflow-hidden">
           {/* Línea horizontal del punto de mira */}
           <div
-            className="absolute inset-x-0 top-[56%] h-px bg-white/10"
+            className="absolute inset-x-0 top-[50%] h-px bg-white/10"
             aria-hidden="true"
           />
 
           <h2
-            className={`font-display absolute inset-x-0 top-[9%] text-center uppercase leading-none tracking-tight text-white text-[clamp(2.5rem,10vw,6rem)]`}>
-            {t.dialTitle}
+            className={`font-display absolute inset-x-0 top-[7%] text-center uppercase leading-none tracking-tight text-white text-[clamp(2.5rem,10vw,6rem)]`}>
+            {t.dialTitleA} <Accent>{t.dialTitleB}</Accent>
           </h2>
 
           <div
             ref={dialRef}
-            className="absolute left-1/2 top-[56%] aspect-square w-[min(72vw,56vh,520px)] -translate-x-1/2 -translate-y-1/2">
+            className="absolute left-1/2 top-[50%] aspect-square w-[min(72vw,48vh,520px)] -translate-x-1/2 -translate-y-1/2">
             <DialRing rotate={ringRotate} />
 
             <ul>
-              {t.services.map((label, i) => (
+              {t.services.map((s, i) => (
                 <li
-                  key={label}
+                  key={s.label}
                   className={`font-display absolute flex items-center gap-2 whitespace-nowrap uppercase leading-none tracking-wide transition-colors duration-300 text-[clamp(0.95rem,3.8vw,1.75rem)] ${LABEL_POS[i]} ${
                     active === i ? "text-white" : "text-white/40"
                   }`}>
@@ -818,33 +979,52 @@ export default function Hero4({
                         : "bg-grolow-brand"
                     }`}
                   />
-                  {label}
+                  {s.label}
                 </li>
               ))}
             </ul>
+          </div>
+
+          {/* La frase del resultado activo: cambia con un fundido cada vez
+              que la aguja llega a una etiqueta. Las cuatro están en el DOM
+              (apiladas en la misma celda), así que el texto es rastreable y
+              el cambio es solo de opacidad. */}
+          <div className="absolute inset-x-0 bottom-[6vh] grid place-items-center px-6">
+            {t.services.map((s, i) => (
+              <p
+                key={s.label}
+                aria-hidden={active !== i}
+                className={`col-start-1 row-start-1 max-w-xl text-center text-lg leading-relaxed text-white/85 transition-opacity duration-500 motion-reduce:transition-none ${
+                  active === i ? "opacity-100" : "opacity-0"
+                }`}>
+                {s.line}
+              </p>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ================= LOGO (capa sticky sobre hero + dial) ================= */}
-      {/* Sin aria-hidden: dentro está el <model-viewer>, que es enfocable
-          (ver Logo3D). El póster ya va oculto por su cuenta. */}
-      <div className="pointer-events-none absolute inset-0 z-20">
-        <div className="sticky top-0 h-screen w-full">
-          <motion.div
-            className="pointer-events-auto absolute left-0 top-0"
-            style={{
-              width: size,
-              height: size,
-              x: logoX,
-              y: logoY,
-              scale: logoScale,
-              opacity: geo ? 1 : 0,
-            }}>
-            <Logo3D src={model} reduce={reduce} scroll={scrollY} />
-          </motion.div>
+      {/* Solo escritorio. Sin aria-hidden: dentro está el <model-viewer>, que
+          es enfocable (ver Logo3D). El póster ya va oculto por su cuenta. */}
+      {desktop && (
+        <div className="pointer-events-none absolute inset-0 z-20">
+          <div className="sticky top-0 h-screen w-full">
+            <motion.div
+              className="pointer-events-auto absolute left-0 top-0"
+              style={{
+                width: size,
+                height: size,
+                x: logoX,
+                y: logoY,
+                scale: logoScale,
+                opacity: geo ? 1 : 0,
+              }}>
+              <Logo3D src={model} reduce={reduce} scroll={scrollY} />
+            </motion.div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

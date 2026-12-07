@@ -1,19 +1,11 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-
-const SERVICE_LABELS: Record<string, string> = {
-  landing: 'Landing Page de Conversión',
-  'tienda-whatsapp': 'Tienda Online → WhatsApp',
-  'servicios-citas': 'Web de Servicios y Citas',
-  ecommerce: 'E-commerce Completo',
-  rediseno: 'Rediseño de Sitio Existente',
-  mantenimiento: 'Yo me encargo de los cambios',
-  'app-movil': 'App Móvil',
-  'sistema-medida': 'Sistema a Medida',
-  store: 'Tienda Online → WhatsApp',
-  service: 'Web de Servicios / Citas',
-  other: 'Asesoría / Otro',
-};
+import {
+  ALLIANCE,
+  HONEYPOT_FIELD,
+  isFakePhone,
+  serviceLabelEs,
+} from '@/app/lib/contact-options';
 
 function createTransporter() {
   return nodemailer.createTransport({
@@ -29,24 +21,39 @@ export async function POST(req: Request) {
   const body = await req.json();
   const { name, phone, email, needs, process: automationProcess, budget } = body;
 
+  // Campo trampa lleno: es un bot. Se responde como si todo fuera bien (así
+  // no aprende a esquivarlo) y el mensaje se descarta sin enviar nada.
+  if (typeof body[HONEYPOT_FIELD] === 'string' && body[HONEYPOT_FIELD].trim() !== '') {
+    return NextResponse.json({ ok: true });
+  }
+
   if (!name || !phone || !email || !needs || !automationProcess || !budget) {
     return NextResponse.json({ error: 'Campos incompletos' }, { status: 400 });
   }
 
-  const serviceLabel = SERVICE_LABELS[needs] ?? needs;
+  // Números de prueba conocidos (9876543210, 1234567890…).
+  if (isFakePhone(String(phone))) {
+    return NextResponse.json({ error: 'Número de WhatsApp no válido' }, { status: 400 });
+  }
+
+  // Misma etiqueta que ve quien llena el formulario.
+  const serviceLabel = serviceLabelEs(needs);
+  // Las alianzas y propuestas comerciales no son leads: otro asunto, para
+  // poder filtrarlas a otra carpeta o etiqueta del correo.
+  const isAlliance = needs === ALLIANCE;
 
   const transporter = createTransporter();
 
   // Email de notificación al equipo de Grolow
   const notificationHtml = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #F6F1E2; color: #0E1512; padding: 40px; border-radius: 12px;">
-      <h2 style="color: #004643; margin-top: 0;">🔔 Nuevo lead en Grolow</h2>
+      <h2 style="color: #004643; margin-top: 0;">${isAlliance ? "🤝 Alianza o propuesta comercial" : "🔔 Nuevo lead en Grolow"}</h2>
       <table style="width: 100%; border-collapse: collapse;">
         <tr><td style="padding: 8px 0; color: #475569; width: 160px;">Nombre / Empresa</td><td style="padding: 8px 0; font-weight: bold;">${name}</td></tr>
         <tr><td style="padding: 8px 0; color: #475569;">WhatsApp</td><td style="padding: 8px 0; font-weight: bold;">${phone}</td></tr>
         <tr><td style="padding: 8px 0; color: #475569;">Correo</td><td style="padding: 8px 0; font-weight: bold;">${email}</td></tr>
         <tr><td style="padding: 8px 0; color: #475569;">Servicio</td><td style="padding: 8px 0; font-weight: bold; color: #004643;">${serviceLabel}</td></tr>
-        <tr><td style="padding: 8px 0; color: #475569; vertical-align: top;">Proceso a automatizar</td><td style="padding: 8px 0; font-weight: bold;">${automationProcess}</td></tr>
+        <tr><td style="padding: 8px 0; color: #475569; vertical-align: top;">Qué le cuesta ventas o tiempo</td><td style="padding: 8px 0; font-weight: bold;">${automationProcess}</td></tr>
         <tr><td style="padding: 8px 0; color: #475569;">Presupuesto</td><td style="padding: 8px 0; font-weight: bold; color: #004643; font-size: 16px;">${budget}</td></tr>
       </table>
       <hr style="border-color: #D8D0BB; margin: 24px 0;" />
@@ -76,7 +83,9 @@ export async function POST(req: Request) {
       transporter.sendMail({
         from: `"Grolow Studio" <${process.env.GMAIL_USER}>`,
         to: process.env.NOTIFICATION_EMAIL,
-        subject: `🔔 Nuevo lead: ${name} — ${serviceLabel}`,
+        subject: isAlliance
+          ? `[Alianza] ${name} — ${serviceLabel}`
+          : `🔔 Nuevo lead: ${name} — ${serviceLabel}`,
         html: notificationHtml,
       }),
       transporter.sendMail({

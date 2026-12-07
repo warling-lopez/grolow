@@ -1,15 +1,19 @@
 import Image from "next/image";
-import type { Lang } from "@/app/lib/i18n";
+import { whatsappHref, type Lang } from "@/app/lib/i18n";
+import Arrow from "@/app/components/Arrow";
 
 /**
- * Fundador: foto en círculo con aro, rótulo `[ FOUNDER ]`, nombre, cargo y
- * una bio corta. Va entre el contacto y el pie.
+ * Fundador. En la portada va justo después de los casos: responde la duda
+ * que dejan («¿quién lo hizo y con quién voy a hablar?»).
  *
- * Foto en /public/founder.webp (1000×1000, fondo verde Grolow). Si algún día
- * se quita el archivo, pon `null` aquí y el círculo vuelve a mostrar las
- * iniciales.
+ * Foto real, grande, en blanco y negro con borde turquesa: a la izquierda en
+ * escritorio y arriba a ancho completo en móvil. Debajo del texto, un botón
+ * directo a WhatsApp con el estilo del botón principal del hero.
+ *
+ * Foto en /public/founder.webp (1000×1000). El blanco y negro se hace con CSS
+ * (`grayscale`), así el original a color sigue sirviendo en otros sitios.
  */
-const PHOTO_SRC: string | null = "/founder.webp";
+const PHOTO_SRC = "/founder.webp";
 
 const COPY = {
   en: {
@@ -17,14 +21,18 @@ const COPY = {
     name: "Warling López",
     role: "Founder of Grolow",
     alt: "Warling López, founder of Grolow",
-    bio: "Programmer with 5 years of experience building custom systems for businesses. You talk directly with the person who builds your project, so we know exactly what's inside your site and can fix anything the same day.",
+    bio: "You talk directly to the person who designs and codes your website. No middlemen, no tickets: if something breaks, I fix it the same day. 5 years helping businesses sell and get organized through their website.",
+    cta: "Message me on WhatsApp",
+    message: "Hi Warling, I saw your website and I'd like to talk about my business.",
   },
   es: {
     label: "FOUNDER",
     name: "Warling López",
     role: "Fundador de Grolow",
     alt: "Warling López, fundador de Grolow",
-    bio: "Programador con 5 años de experiencia construyendo sistemas a medida para negocios. Hablas directamente con quien construye tu proyecto, así que sabemos exactamente qué hay dentro de tu web y podemos arreglar cualquier cosa el mismo día.",
+    bio: "Hablas directo con quien diseña y programa tu web. Sin intermediarios ni tickets: si algo falla, lo arreglo el mismo día. 5 años ayudando a negocios a vender y ordenarse desde su web.",
+    cta: "Escríbeme por WhatsApp",
+    message: "Hola Warling, vi tu web y quiero hablar de mi negocio.",
   },
 } as const;
 
@@ -35,29 +43,16 @@ export default function FounderSection({ lang }: { lang: Lang }) {
     <section
       id="founder"
       className="w-full bg-grolow-card border-t border-grolow-light/10">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-[auto_1fr] md:gap-16 md:px-8 md:py-20">
-        {/* Foto: círculo con aro exterior y sombra */}
-        <div className="flex justify-center md:justify-start">
-          <div className="grid aspect-square w-full max-w-[16rem] place-items-center rounded-full border border-grolow-light/10 md:w-[18rem] md:max-w-none">
-            <div className="relative aspect-square w-[78%] overflow-hidden rounded-full bg-grolow-dark shadow-[0_24px_60px_-12px_rgba(14,21,18,0.45)]">
-              {PHOTO_SRC ? (
-                <Image
-                  src={PHOTO_SRC}
-                  alt={c.alt}
-                  fill
-                  sizes="(min-width: 768px) 224px, 200px"
-                  className="object-cover"
-                />
-              ) : (
-                <span
-                  role="img"
-                  aria-label={c.alt}
-                  className="absolute inset-0 grid place-items-center text-6xl font-black text-grolow-light/40">
-                  WL
-                </span>
-              )}
-            </div>
-          </div>
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:px-8 md:py-24">
+        {/* Foto: cuadrada, en blanco y negro y con borde turquesa. */}
+        <div className="relative aspect-square w-full overflow-hidden border-2 border-grolow-brand-bright bg-grolow-dark">
+          <Image
+            src={PHOTO_SRC}
+            alt={c.alt}
+            fill
+            sizes="(min-width: 1152px) 420px, (min-width: 768px) 40vw, 100vw"
+            className="object-cover grayscale"
+          />
         </div>
 
         {/* Texto */}
@@ -65,13 +60,24 @@ export default function FounderSection({ lang }: { lang: Lang }) {
           <p className="font-mono text-sm uppercase tracking-[0.2em] text-grolow-cream">
             [ {c.label} ]
           </p>
-          <h2 className="mt-5 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-tight text-grolow-light">
+          <h2 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-tight text-grolow-light">
             {c.name}
           </h2>
-          <p className="mt-3 text-lg text-grolow-light/70">{c.role}</p>
-          <p className="mt-8 text-lg leading-relaxed text-grolow-light/75 md:text-xl">
+          <p className="mt-2 text-lg text-grolow-light/70">{c.role}</p>
+          <p className="mt-6 text-lg leading-relaxed text-grolow-light/85 md:mt-8 md:text-xl">
             {c.bio}
           </p>
+          <a
+            href={whatsappHref(c.message)}
+            data-float-avoid
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-8 inline-flex min-h-12 w-full items-center justify-center gap-4 bg-grolow-brand-bright px-5 py-4 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-white sm:w-auto sm:self-start sm:px-7 sm:tracking-[0.18em]">
+            {c.cta}
+            <span className="transition-transform group-hover:translate-x-1">
+              <Arrow />
+            </span>
+          </a>
         </div>
       </div>
     </section>

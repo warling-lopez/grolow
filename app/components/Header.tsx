@@ -50,8 +50,8 @@ const NAV_LINKS: {
   label: Record<Lang, string>;
 }[] = [
   { target: "casos", route: "casos", label: { en: "Projects", es: "Proyectos" } },
-  { target: "proceso", label: { en: "Process", es: "Proceso" } },
-  { target: "faq", label: { en: "FAQ's", es: "FAQ´s" } },
+  { target: "proceso", label: { en: "How we work", es: "Cómo trabajamos" } },
+  { target: "faq", label: { en: "Questions", es: "Preguntas" } },
   {
     target: "contacto",
     route: "contacto",
@@ -66,7 +66,7 @@ const COPY = {
     allServices: "See all services →",
     delivery: (time: string) => `Delivery in ${time}`,
     popular: "Popular",
-    cta: "Let's Work Together",
+    cta: "I want more orders",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     language: "Language",
@@ -77,7 +77,7 @@ const COPY = {
     allServices: "Ver todos los servicios →",
     delivery: (time: string) => `Entrega en ${time}`,
     popular: "Popular",
-    cta: "Trabajemos Juntos",
+    cta: "Quiero más pedidos",
     openMenu: "Abrir menú",
     closeMenu: "Cerrar menú",
     language: "Idioma",
@@ -384,19 +384,21 @@ export default function Header() {
 
         {/* ---------- Idioma + CTA + hamburguesa ---------- */}
         <div className="flex items-center gap-2 md:gap-3">
-          <LangToggle lang={lang} compact={onDark} label={c.language} />
+          {/* En móvil el selector de idioma pasa al menú: en 375 px no
+              caben logo, ES/EN, el botón y la hamburguesa en una fila. */}
+          <div className="hidden sm:block">
+            <LangToggle lang={lang} compact={onDark} label={c.language} />
+          </div>
 
-          {/* ---------- CTA desktop ---------- */}
+          {/* ---------- CTA (también en móvil) ---------- */}
+          {/* Turquesa sobre claro y sobre oscuro: es el mismo botón que el
+              principal del hero. min-h-11: área táctil de 44 px. */}
           <Link
             href={pathFor("contacto", lang)!}
-            // Sobre oscuro la píldora en tinta desaparecería contra el negro:
-            // pasa a blanca, con el verde brillante del footer en hover.
-            className={`hidden md:inline-flex items-center gap-2 rounded-full font-bold transition-all duration-300 ${
-              onDark
-                ? "bg-white text-grolow-ink hover:bg-grolow-brand-bright"
-                : "bg-grolow-light text-grolow-dark hover:bg-grolow-cream hover:text-white"
-            } ${
-              overTrigger ? "px-4 py-2 text-xs" : "px-4 py-2 text-sm"
+            className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-grolow-brand-bright font-bold text-black transition-all duration-300 hover:bg-white ${
+              overTrigger
+                ? "px-3.5 text-xs"
+                : "px-3.5 text-xs md:px-4 md:text-sm"
             }`}>
             {c.cta}
           </Link>
@@ -485,10 +487,14 @@ export default function Header() {
                 )}
               </div>
 
+              <div className="mt-6 sm:hidden">
+                <LangToggle lang={lang} compact={false} label={c.language} />
+              </div>
+
               <Link
                 href={pathFor("contacto", lang)!}
                 onClick={() => setMobileOpen(false)}
-                className="mt-6 block w-full rounded-full bg-grolow-light text-grolow-dark py-4 text-sm font-bold text-center">
+                className="mt-6 block w-full rounded-full bg-grolow-brand-bright text-black py-4 text-sm font-bold text-center">
                 {c.cta}
               </Link>
             </div>

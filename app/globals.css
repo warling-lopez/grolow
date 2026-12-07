@@ -378,15 +378,11 @@ body {
          ido. Comprimir el tramo también lo hace más rápido —408px de
          desplazamiento en 319px de scroll— que es como se pidió.
 
-         Ahora la sección llega por la transición de marca (SectionTransition):
-         aparece siempre con su borde superior pegado arriba y se queda ahí
-         fija mientras se rompe «Lo que hacemos bien». Con `cover 50%` ese
-         punto ya caía pasado el inicio y se veía la tarjeta 02 primero. Por
-         eso arranca en `exit-crossing 0%` —borde superior de la sección en el
-         borde superior de la ventana, sea cual sea su alto—, más un margen
-         (12%) para que dé tiempo a leer la tarjeta 01 antes de moverse, y
-         acaba en el 42%, antes de que el raíl empiece a salirse por arriba. */
-      animation-range: exit-crossing 12% exit-crossing 42%;
+         La portada ya no llega a esta sección con la transición de marca
+         (SectionTransition, que fijaba el borde superior arriba): ahora entra
+         con el scroll normal, después del fundador, así que vuelve el tramo
+         medido para ese caso. */
+      animation-range: cover 50% cover 70%;
     }
   }
 }

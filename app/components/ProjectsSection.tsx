@@ -1,11 +1,12 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useLang, type Lang } from "./hooks/useLang";
 import WaveHover from "./effects/WaveHover";
 import Arrow from "@/app/components/Arrow";
+import { CASE_TESTIMONIALS } from "@/app/lib/content/testimonials";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,6 +72,25 @@ export type ProjectsSectionProps = {
   only?: ProjectId[];
   eyebrow?: string;
   heading?: React.ReactNode;
+  /**
+   * Portada: cada caso se cuenta como antes / qué diseñamos y por qué /
+   * después, con testimonio y deslizador de antes y después cuando existan.
+   */
+  story?: boolean;
+};
+
+/**
+ * Capturas para el deslizador de antes y después de la tarjeta grande.
+ * `before`: el chat de WhatsApp de antes, con los datos del cliente tapados.
+ * `after`: la web de después. El deslizador solo se pinta con las dos.
+ *
+ * PENDIENTE: falta la captura de «antes» de LaPerfum
+ * (p. ej. /projects/laperfum-antes.webp).
+ */
+const BEFORE_AFTER: Partial<
+  Record<ProjectId, { before: string | null; after: string }>
+> = {
+  laperfum: { before: null, after: "/projects/laperfum.webp" },
 };
 
 const HEADING_DEFAULT: Record<Lang, React.ReactNode> = {
@@ -105,54 +125,195 @@ const LABELS = {
   },
 } as const;
 
+/** Etiquetas de la portada: cuentan el caso, no la herramienta. */
+const STORY_LABELS = {
+  en: {
+    eyebrow: "Success Stories",
+    problem: "Before",
+    solution: "What we designed and why",
+    result: "After",
+  },
+  es: {
+    eyebrow: "Casos de Éxito",
+    problem: "Antes",
+    solution: "Qué diseñamos y por qué",
+    result: "Después",
+  },
+} as const;
+
+const SLIDER_COPY = {
+  en: {
+    before: "Before",
+    after: "After",
+    slider: "Compare before and after",
+    beforeAlt: "WhatsApp chat before the website, with customer details hidden",
+    afterAlt: "The website after the project",
+    visit: "Visit site",
+  },
+  es: {
+    before: "Antes",
+    after: "Después",
+    slider: "Comparar antes y después",
+    beforeAlt: "Chat de WhatsApp de antes de la web, con los datos del cliente tapados",
+    afterAlt: "La web después del proyecto",
+    visit: "Ver sitio",
+  },
+} as const;
+
+/**
+ * Deslizador de antes y después. Un `<input type="range">` transparente
+ * encima de las dos capturas: se arrastra con el ratón, con el dedo o con las
+ * flechas del teclado, y el lector de pantalla lo anuncia como control.
+ * `touch-action: pan-y` deja pasar el scroll vertical en el móvil.
+ */
+function BeforeAfter({
+  before,
+  after,
+  lang,
+}: {
+  before: string;
+  after: string;
+  lang: Lang;
+}) {
+  const [pos, setPos] = useState(50);
+  const c = SLIDER_COPY[lang];
+  return (
+    <div className="relative z-20 aspect-[16/10] w-full select-none overflow-hidden rounded-xl border border-grolow-light/15">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={after}
+        alt={c.afterAlt}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover object-top"
+      />
+      <div
+        className="absolute inset-0"
+        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={before}
+          alt={c.beforeAlt}
+          loading="lazy"
+          className="h-full w-full object-cover object-top"
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-grolow-brand-bright"
+        style={{ left: `${pos}%` }}>
+        <span className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-grolow-brand-bright text-black">
+          <Arrow dir="left" />
+          <Arrow />
+        </span>
+      </div>
+      <span className="pointer-events-none absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-white">
+        {c.before}
+      </span>
+      <span className="pointer-events-none absolute right-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-white">
+        {c.after}
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={pos}
+        onChange={(e) => setPos(Number(e.target.value))}
+        aria-label={c.slider}
+        className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0 [touch-action:pan-y]"
+      />
+    </div>
+  );
+}
+
+/**
+ * Testimonio dentro del bloque de casos: la única tarjeta con fondo
+ * turquesa. Comillas grandes en Bebas Neue, cita en Open Sans 20 px y nombre
+ * en monoespaciada 12 px. Solo se pinta con un testimonio real (ver
+ * `CASE_TESTIMONIALS`).
+ */
+function TestimonialCard({
+  quote,
+  name,
+  role,
+}: {
+  quote: string;
+  name: string;
+  role: string;
+}) {
+  return (
+    <figure className="project-card relative flex min-h-[220px] flex-col justify-between gap-6 rounded-2xl border border-grolow-brand-bright/40 bg-grolow-brand-bright/10 p-6 md:min-h-[260px] md:p-10">
+      <span
+        aria-hidden="true"
+        className="font-h1 block text-8xl leading-[0.6] text-grolow-brand-bright">
+        “
+      </span>
+      <blockquote className="text-xl leading-relaxed text-grolow-light">
+        {quote}
+      </blockquote>
+      <figcaption className="font-mono text-xs uppercase tracking-widest text-grolow-light/80">
+        {name} · {role}
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function ProjectsSection({
   only,
   eyebrow,
   heading,
+  story = false,
 }: ProjectsSectionProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const lang = useLang();
-  const l = LABELS[lang];
+  const l = story ? STORY_LABELS[lang] : LABELS[lang];
   const resolvedEyebrow = eyebrow ?? l.eyebrow;
   const resolvedHeading = heading ?? HEADING_DEFAULT[lang];
 
   const projects: Project[] = [
     {
       id: "laperfum",
-      title: "La Perfurm RD",
+      // Nombre igual que en su sitio: «LaPerfum» o «La Perfum RD».
+      title: "La Perfum RD",
+      // PENDIENTE (guía de portada): confirmar con el dueño cómo era
+      // exactamente el «antes», ajustar el porqué de cada decisión con tus
+      // palabras, revisar que el «después» describe el flujo actual de la
+      // tienda y añadir un número real (pedidos/semana, minutos ahorrados o
+      // productos publicados) cuando exista.
       problem:
-        "Gestionaba un catálogo de perfumes nicho de forma manual y dispersa, sin una vitrina centralizada que reflejara la exclusividad de la marca ni canalizara los pedidos.",
+        "El catálogo se manejaba a mano y disperso, y cada pedido se armaba a lo largo de una conversación de WhatsApp.",
       problemEn:
-        "They managed a niche perfume catalog manually and scattered across channels, with no centralized showcase reflecting the brand's exclusivity or channeling orders.",
+        "The catalog was handled by hand and scattered, and every order was pieced together across a WhatsApp conversation.",
       solution:
-        "Construimos una tienda digital centralizada con catálogo visual de lujo y pedidos canalizados directo a WhatsApp, sin comisiones de terceros.",
+        "Más de 790 fragancias ordenadas en tres niveles (Nicho, Autor, Diseñador) con filtros por colección, para que el cliente encuentre su perfume sin preguntar por WhatsApp. Los exclusivos llevan un marco dorado, porque un perfume de nicho se vende por percepción de exclusividad.",
       solutionEn:
-        "We built a centralized digital store with a luxury visual catalog and orders channeled straight to WhatsApp, with no third-party commissions.",
+        "Over 790 fragrances sorted into three tiers (Niche, Artisan, Designer) with collection filters, so customers find their perfume without asking on WhatsApp. Exclusives get a gold frame, because a niche perfume sells on perceived exclusivity.",
       result:
-        "Todo el catálogo quedó en un solo enlace. Los pedidos entran por WhatsApp ya armados, con el producto y la cantidad, en vez de reconstruirse a lo largo de una conversación.",
+        "Todo el catálogo en un enlace. Los pedidos llegan ya armados, con producto y cantidad.",
       resultEn:
-        "The whole catalog now lives in a single link. Orders arrive on WhatsApp already put together, with product and quantity, instead of being pieced together across a conversation.",
+        "The whole catalog in one link. Orders arrive already put together, with product and quantity.",
       tags: ["Tienda WhatsApp", "Perfumes", "Lujo", "RD"],
       tagsEn: ["WhatsApp Store", "Perfume", "Luxury", "DR"],
       serviceType: "Tienda Online → WhatsApp",
       serviceTypeEn: "Online Store → WhatsApp",
       url: "https://laperfum1.com/",
       image: "/projects/laperfum.webp",
-      imageAlt: "Vista previa de La Perfurm RD",
+      imageAlt: "Vista previa de La Perfum RD",
       imageRotation: 4,
       isFeatured: true,
     },
     {
       id: "hellenscute",
       title: "Hellen's Cute Kids",
+      // Tarjeta pequeña: cada bloque en 130 caracteres como máximo, o la
+      // tarjeta crece y se desalinea de la de al lado.
       problem:
-        "Una red de distribuidoras de ropa infantil sin un sistema que organizara las ventas por zona ni encaminara la compra de forma ordenada.",
+        "Una red de distribuidoras sin orden por zona: el cliente escribía a cualquiera y había que reenviarlo a mano.",
       problemEn:
-        "A network of children's clothing distributors with no system to organize sales by zone or route purchases in an orderly way.",
+        "A distributor network with no order by zone: customers messaged anyone and had to be forwarded by hand.",
       solution:
-        "Implementamos una landing de conversión con asignación de distribuidoras autorizadas por zona y flujo de compra directo por WhatsApp.",
+        "El visitante elige su zona primero, porque si no, la venta se pierde entre vendedoras. Luego compra directo por WhatsApp.",
       solutionEn:
-        "We implemented a conversion landing page that assigns authorized distributors by zone, with a direct purchase flow through WhatsApp.",
+        "Visitors pick their zone first, because otherwise the sale gets lost between sellers. Then they buy straight on WhatsApp.",
       result:
         "Cada visitante se dirige automáticamente a la distribuidora de su zona. Se acabó el reenvío manual de clientes entre vendedoras.",
       resultEn:
@@ -264,12 +425,19 @@ export default function ProjectsSection({
     },
   ];
 
+  // Testimonio del caso grande (LaPerfum), solo en la portada.
+  const testimonial = story ? CASE_TESTIMONIALS.laperfum : undefined;
+
   // `only` filtra y además fija el orden de aparición.
   const visibleProjects = only
     ? only
         .map((id) => projects.find((p) => p.id === id))
         .filter((p): p is Project => Boolean(p))
     : projects;
+
+  /** Tarjetas pequeñas del bloque: casos no destacados más el testimonio. */
+  const smallCount =
+    visibleProjects.filter((p) => !p.isFeatured).length + (testimonial ? 1 : 0);
 
   useGSAP(
     () => {
@@ -358,12 +526,14 @@ export default function ProjectsSection({
     <section
       id="casos"
       ref={containerRef}
-      className="w-full backdrop-blur-xs my-20 py-10 md:py-20 px-6 md:px-8"
+      className={`w-full backdrop-blur-xs px-6 md:px-8 ${
+        story ? "py-16 md:py-24" : "my-20 py-10 md:py-20"
+      }`}
     >
       <div className="max-w-5xl mx-auto w-full">
 
         {/* ── Header ── */}
-        <div className="mb-12 md:mb-16">
+        <div className="mb-10 md:mb-16">
           <p className="text-xs font-mono uppercase tracking-widest text-grolow-cream mb-3">
             {resolvedEyebrow}
           </p>
@@ -374,12 +544,33 @@ export default function ProjectsSection({
 
         {/* ── Grid ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {visibleProjects.map((project, index) => (
-            <a
+          {visibleProjects.map((project, index) => {
+            const slider = story ? BEFORE_AFTER[project.id] : undefined;
+            const sliderBefore = slider?.before ?? null;
+            // Con deslizador la tarjeta no puede ser un enlace entero (un
+            // control dentro de un <a> no es válido): pasa a <article> y el
+            // enlace va en la barra inferior.
+            const Card = sliderBefore ? "article" : "a";
+            const linkProps = sliderBefore
+              ? {}
+              : { href: project.url, target: "_blank", rel: "noopener noreferrer" };
+            // Si queda una tarjeta pequeña sola en su fila, ocupa las dos
+            // columnas en vez de dejar un hueco (p. ej. sin testimonio aún).
+            const smallIndex = visibleProjects
+              .filter((p) => !p.isFeatured)
+              .indexOf(project);
+            const wide =
+              project.isFeatured ||
+              (story &&
+                smallCount % 2 === 1 &&
+                smallIndex === smallCount - 1);
+            const bodyText = story
+              ? "text-grolow-light/85 text-sm leading-relaxed"
+              : "text-grolow-light/75 text-sm leading-relaxed";
+            return (
+            <Card
               key={project.id}
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...linkProps}
               className={[
                 "project-card",
                 "group relative overflow-hidden",
@@ -389,7 +580,7 @@ export default function ProjectsSection({
                 "hover:border-grolow-light/20 hover:bg-white/70",
                 "transition-colors duration-300 no-underline",
                 "min-h-[220px] md:min-h-[260px]",
-                project.isFeatured ? "md:col-span-2" : "",
+                wide ? "md:col-span-2" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -460,13 +651,22 @@ export default function ProjectsSection({
                   {project.title}
                 </h3>
 
+                {/* Antes / después visual: explica el resultado sin leer. */}
+                {sliderBefore && slider && (
+                  <BeforeAfter
+                    before={sliderBefore}
+                    after={slider.after}
+                    lang={lang}
+                  />
+                )}
+
                 {/* Problema → Solución → Resultado */}
-                <div className="flex flex-col gap-3 mt-1 max-w-[88%] md:max-w-[80%]">
+                <div className={`flex flex-col gap-3 mt-1 md:max-w-[80%] ${story ? "" : "max-w-[88%]"}`}>
                   <div>
                     <p className="text-[10px] font-mono uppercase tracking-widest text-grolow-cream mb-1">
                       {l.problem}
                     </p>
-                    <p className="text-grolow-light/75 text-sm leading-relaxed">
+                    <p className={bodyText}>
                       {lang === "en" ? project.problemEn : project.problem}
                     </p>
                   </div>
@@ -474,7 +674,7 @@ export default function ProjectsSection({
                     <p className="text-[10px] font-mono uppercase tracking-widest text-grolow-cream mb-1">
                       {l.solution}
                     </p>
-                    <p className="text-grolow-light/75 text-sm leading-relaxed">
+                    <p className={bodyText}>
                       {lang === "en" ? project.solutionEn : project.solution}
                     </p>
                   </div>
@@ -506,13 +706,34 @@ export default function ProjectsSection({
                 <span className="text-grolow-light/70 font-mono text-xs uppercase tracking-widest">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="text-grolow-light/75 group-hover:text-grolow-cream font-mono text-xs tracking-wider transition-colors duration-300">
-                  {displayUrl(project.url) ?? project.title}
-                </span>
+                {sliderBefore ? (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-20 inline-flex min-h-11 items-center gap-1.5 font-mono text-xs tracking-wider text-grolow-light/75 transition-colors duration-300 hover:text-grolow-cream">
+                    {displayUrl(project.url) ?? SLIDER_COPY[lang].visit}
+                    <Arrow dir="up-right" />
+                  </a>
+                ) : (
+                  <span className="text-grolow-light/75 group-hover:text-grolow-cream font-mono text-xs tracking-wider transition-colors duration-300">
+                    {displayUrl(project.url) ?? project.title}
+                  </span>
+                )}
               </div>
               </WaveHover>
-            </a>
-          ))}
+            </Card>
+            );
+          })}
+
+          {/* El testimonio ocupa el sitio del tercer caso. */}
+          {testimonial && (
+            <TestimonialCard
+              quote={testimonial.quote[lang]}
+              name={testimonial.name}
+              role={testimonial.role[lang]}
+            />
+          )}
         </div>
       </div>
     </section>

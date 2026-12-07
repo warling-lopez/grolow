@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Brand from "@/app/components/Brand";
 import LiquidHover from "@/app/components/effects/LiquidHover";
 import { useLang } from "@/app/components/hooks/useLang";
-import { pathFor, type Lang, type RouteId } from "@/app/lib/i18n";
+import Arrow from "@/app/components/Arrow";
+import { trackWhatsAppClick } from "@/app/lib/analytics";
+import { pathFor, whatsappHref, type Lang, type RouteId } from "@/app/lib/i18n";
 
 /**
  * Pie del sitio.
@@ -29,6 +32,11 @@ const MENU: RouteId[] = [
   "casos",
   "precios",
   "blog",
+  // Páginas de segmento: antes se enlazaban desde «Para quién lo
+  // construimos» en la portada, que ahora es «¿Te pasa esto?».
+  "empresas",
+  "consultores",
+  "creadores",
 ];
 
 const LEGAL: RouteId[] = [
@@ -77,7 +85,10 @@ const EMAIL = "warling@grolow.com";
 
 const COPY = {
   es: {
-    tagline: "Construimos el software con el que un negocio opera.",
+    tagline: "Webs que venden y ordenan tu negocio.",
+    closing: "Vende más.",
+    closingCta: "Escríbeme por WhatsApp",
+    closingMessage: "Hola, vi grolow.com y quiero vender más con mi web.",
     accent: "Agenda un diagnóstico — salimos con un documento, no con una intuición.",
     menu: "Menú",
     legal: "Legal",
@@ -88,7 +99,10 @@ const COPY = {
     social: "Redes sociales",
   },
   en: {
-    tagline: "We build the software a business runs on.",
+    tagline: "Websites that sell and keep your business organized.",
+    closing: "Sell more.",
+    closingCta: "Message me on WhatsApp",
+    closingMessage: "Hi, I saw grolow.com and I want to sell more with my website.",
     accent: "Book a diagnosis — we leave with a document, not a hunch.",
     menu: "Menu",
     legal: "Legal",
@@ -109,6 +123,9 @@ const LABEL: Record<string, Record<Lang, string>> = {
   precios: { es: "Precios", en: "Pricing" },
   casos: { es: "Casos de éxito", en: "Case studies" },
   blog: { es: "Blog", en: "Blog" },
+  empresas: { es: "Sitios web para empresas", en: "Websites for companies" },
+  consultores: { es: "Sitios web para consultoras", en: "Websites for consultancies" },
+  creadores: { es: "Sitios web para creadores", en: "Websites for creators" },
   contacto: { es: "Contacto", en: "Contact" },
   privacidad: { es: "Política de privacidad", en: "Privacy policy" },
   cookies: { es: "Política de cookies", en: "Cookie policy" },
@@ -136,6 +153,9 @@ export default function Footer() {
   const lang = useLang();
   const c = COPY[lang];
   const year = new Date().getFullYear();
+  const pathname = usePathname() ?? "";
+  // El cierre gigante es de la portada (/es, /en).
+  const home = /^\/(es|en)?\/?$/.test(pathname);
 
   /** Si una ruta no existe en este idioma, se enlaza a la versión en español. */
   const hrefFor = (id: RouteId) => pathFor(id, lang) ?? pathFor(id, "es");
@@ -143,7 +163,7 @@ export default function Footer() {
   // `block py-3` lleva el objetivo táctil de 20px a 44px sin añadir un hueco
   // visible: sustituye al `space-y-3` que tenía la lista.
   const linkClass =
-    "block py-3 text-sm text-white/65 hover:text-grolow-brand-bright transition-colors";
+    "block py-3 text-sm leading-snug text-white/65 hover:text-grolow-brand-bright transition-colors";
 
   return (
     <footer
@@ -151,6 +171,32 @@ export default function Footer() {
       // cruza la banda del header.
       data-header-trigger="true"
       className="relative z-10 w-full bg-grolow-ink text-white">
+      {/* ── Cierre de la portada ──────────────────────────────────────────
+          Frase gigante en Bebas Neue a todo el ancho y, debajo, WhatsApp.
+          El cuerpo sale del ancho: «VENDE MÁS.» mide 3,35 veces su
+          font-size en Bebas Neue (medido); con 3,45 llena la línea con un
+          3% de margen. */}
+      {home && (
+        <div className="px-6 pt-16 md:px-8 md:pt-24">
+          <p
+            lang={lang}
+            className="font-h1 select-none whitespace-nowrap uppercase leading-[0.85] tracking-tight text-white text-[calc((100vw-3rem)/3.45)] md:text-[calc((100vw-4rem)/3.45)]">
+            {c.closing}
+          </p>
+          <a
+            href={whatsappHref(c.closingMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick(pathname, "footer-closing")}
+            data-float-avoid
+            className="group mt-8 inline-flex min-h-12 w-full items-center justify-center gap-4 bg-grolow-brand-bright px-5 py-4 text-sm font-bold uppercase tracking-widest text-black transition-colors hover:bg-white sm:w-auto sm:px-7 sm:tracking-[0.18em]">
+            {c.closingCta}
+            <span className="transition-transform group-hover:translate-x-1">
+              <Arrow />
+            </span>
+          </a>
+        </div>
+      )}
       {/* ── Wordmark a sangre ──────────────────────────────────────────────
           `leading-[0.72]` más el recorte del contenedor cortan las astas
           inferiores, que es lo que hace que el logotipo parezca salirse del
@@ -164,7 +210,7 @@ export default function Footer() {
           fijo y el cuerpo no—, y como el contenedor recorta, lo que se perdía
           era la «w». El 3.7 en vez de 3.64 deja el margen para la barra de
           scroll, que `100vw` sí cuenta. */}
-      <div className="overflow-hidden px-6 md:px-8 pt-14 md:pt-20" aria-hidden="true">
+      <div className="overflow-hidden px-6 md:px-8 pt-10 md:pt-20" aria-hidden="true">
         {/* Distorsión líquida fuerte con estela verde de marca al pasar el
             ratón (solo escritorio). Precaptura: el rótulo no cambia con el
             hover, así que la captura se hace al acercarse y el efecto arranca
@@ -177,10 +223,11 @@ export default function Footer() {
         </LiquidHover>
       </div>
 
-      <div className="max-w-7xl mx-auto w-full px-6 md:px-8 pt-14 md:pt-20 pb-10">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+      <div className="max-w-7xl mx-auto w-full px-6 md:px-8 pt-10 md:pt-20 pb-10">
+        {/* Móvil: Menú y Legal lado a lado (antes apilados, ~700 px). */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:gap-12 lg:grid-cols-4">
           {/* ── Marca ── */}
-          <div className="lg:pr-8">
+          <div className="col-span-2 md:col-span-1 lg:pr-8">
             <p className="text-base text-white/70 leading-relaxed">
               {c.tagline}
             </p>
@@ -232,7 +279,7 @@ export default function Footer() {
           </nav>
 
           {/* ── Contacto ── */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-white mb-5">
               {c.contact}
             </h2>
@@ -286,7 +333,8 @@ export default function Footer() {
           <p className="text-xs uppercase tracking-wider text-white/50">
             © {year} <Brand />. {c.rights}
           </p>
-          <ul className="flex flex-wrap gap-x-5 -my-2">
+          {/* En móvil se ocultan: son los mismos de la columna «Legal». */}
+          <ul className="hidden md:flex flex-wrap gap-x-5 -my-2">
             {LEGAL.map((id) => {
               const href = hrefFor(id);
               if (!href) return null;

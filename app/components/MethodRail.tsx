@@ -16,16 +16,20 @@ export default function MethodRail({
   label,
   prevLabel,
   nextLabel,
+  count,
   children,
 }: {
   label: string;
   prevLabel: string;
   nextLabel: string;
+  /** Número de tarjetas: pinta el indicador de puntos de móvil. */
+  count?: number;
   children: React.ReactNode;
 }) {
   const railRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -34,6 +38,18 @@ export default function MethodRail({
       const max = rail.scrollWidth - rail.clientWidth;
       setAtStart(rail.scrollLeft <= 8);
       setAtEnd(rail.scrollLeft >= max - 8);
+      // Tarjeta actual para el indicador: la que está más a la izquierda,
+      // salvo al final del raíl, donde manda la última.
+      const card = rail.querySelector<HTMLElement>(".method-card");
+      if (card && count) {
+        const gap =
+          parseFloat(getComputedStyle(card.parentElement!).columnGap) || 0;
+        const i =
+          rail.scrollLeft >= max - 8
+            ? count - 1
+            : Math.round(rail.scrollLeft / (card.offsetWidth + gap));
+        setCurrent(Math.min(count - 1, Math.max(0, i)));
+      }
     };
     update();
     rail.addEventListener("scroll", update, { passive: true });
@@ -42,7 +58,7 @@ export default function MethodRail({
       rail.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [count]);
 
   const go = (dir: 1 | -1) => {
     const rail = railRef.current;
@@ -70,8 +86,23 @@ export default function MethodRail({
         {children}
       </div>
 
+      {/* Indicador de 4 puntos: en móvil deja claro que hay más tarjetas a
+          la derecha. Decorativo: las flechas son los controles. */}
+      {count ? (
+        <div className="mt-5 flex justify-center gap-2 lg:hidden" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <span
+              key={i}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === current ? "w-6 bg-grolow-cream" : "w-2 bg-grolow-light/25"
+              }`}
+            />
+          ))}
+        </div>
+      ) : null}
+
       {/* A la izquierda: la esquina derecha la ocupan los botones flotantes. */}
-      <div className="mt-6 flex gap-3 lg:hidden">
+      <div className="mt-4 flex gap-3 lg:hidden">
         <button
           type="button"
           className={btn}

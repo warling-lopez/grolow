@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type Lenis from '@studio-freight/lenis';
+import { useFloatBlocked } from './hooks/useFloatClear';
 
 declare global {
   interface Window {
@@ -10,7 +11,9 @@ declare global {
 }
 
 export default function ScrollToTopButton() {
-  const [visible, setVisible] = useState(false);
+  const [scrolled, setVisible] = useState(false);
+  const blocked = useFloatBlocked();
+  const visible = scrolled && !blocked;
 
   useEffect(() => {
     const onScroll = () => {

@@ -20,12 +20,12 @@ export const SEO: Record<RouteId, SeoTable> = {
     es: {
       title: "Estudio de diseño y desarrollo web a medida | Grolow",
       description:
-        "Estudio de desarrollo web en Santo Domingo. Programamos en código propio, sin WordPress ni plantillas, para empresas, consultoras y creadores.",
+        "Diseño y desarrollo web en Santo Domingo. Webs y catálogos que venden, toman pedidos por WhatsApp y ordenan tu negocio. Precio cerrado en menos de 24 horas.",
     },
     en: {
       title: "Custom Web Design and Development in the DR | Grolow",
       description:
-        "Web development studio in Santo Domingo, Dominican Republic. We write custom code, no WordPress and no templates, for companies and consultants.",
+        "Web design and development in Santo Domingo. Websites and catalogs that sell, take WhatsApp orders and keep your business organized. Fixed quote within 24h.",
     },
   },
 
