@@ -149,6 +149,17 @@ const ROUTE_TABLE = {
     changeFrequency: "monthly",
   },
 
+  // Guía para mandar a clientes: qué es un catálogo online, para qué sirve y
+  // qué negocios lo aprovechan. Solo en español (clientes de RD).
+  catalogosOnline: {
+    slug: { es: "catalogos-online" },
+    index: true,
+    parent: "home",
+    schema: "plain",
+    priority: 0.8,
+    changeFrequency: "monthly",
+  },
+
   // ── Utilidad y prueba ──────────────────────────────────────────────────
   precios: {
     slug: { es: "precios", en: "pricing" },

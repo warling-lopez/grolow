@@ -54,6 +54,10 @@ const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
     destination: "/es/desarrollo-de-software-a-medida",
   },
   { source: "/tienda-online-whatsapp", destination: "/es/tienda-online-whatsapp" },
+  // Enlace corto para mandar a clientes: grolow.com/catalogos-online. También
+  // con tilde, por si alguien la escribe a mano.
+  { source: "/catalogos-online", destination: "/es/catalogos-online" },
+  { source: "/cat%C3%A1logos-online", destination: "/es/catalogos-online" },
   { source: "/aplicaciones-moviles", destination: "/es/aplicaciones-moviles" },
   { source: "/sitios-web-para-empresas", destination: "/es/sitios-web-para-empresas" },
   {

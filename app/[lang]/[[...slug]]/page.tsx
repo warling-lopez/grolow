@@ -26,6 +26,7 @@ import ClinicasPage from "@/app/components/pages/ClinicasPage";
 import GraciasPage from "@/app/components/pages/GraciasPage";
 import BlackFridayPage from "@/app/components/pages/BlackFridayPage";
 import ContactoPage from "@/app/components/pages/ContactoPage";
+import CatalogosOnlinePage from "@/app/components/pages/CatalogosOnlinePage";
 import BlogArticlePage from "@/app/components/blog/BlogArticlePage";
 import BlogIndexPage from "@/app/components/blog/BlogIndexPage";
 
@@ -46,6 +47,7 @@ const CUSTOM_PAGES: Partial<
   gracias: GraciasPage,
   blackFriday: BlackFridayPage,
   contacto: ContactoPage,
+  catalogosOnline: CatalogosOnlinePage,
 };
 
 type RouteParams = { lang: string; slug?: string[] };
