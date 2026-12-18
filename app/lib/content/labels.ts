@@ -24,6 +24,7 @@ export const NAV_LABEL: Record<RouteId, Record<Lang, string>> = {
     en: "WhatsApp online store",
   },
   apps: { es: "Aplicaciones móviles", en: "Mobile apps" },
+  catalogosOnline: { es: "Catálogos online", en: "Online catalogs" },
   empresas: { es: "Sitios web para empresas", en: "Websites for companies" },
   consultores: {
     es: "Sitios web para consultoras",

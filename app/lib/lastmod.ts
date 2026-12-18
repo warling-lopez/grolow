@@ -19,6 +19,7 @@ const SOURCE: Record<RouteId, string> = {
   software: "app/lib/content/software.ts",
   tiendaWhatsapp: "app/lib/content/tienda-whatsapp.ts",
   apps: "app/lib/content/apps.ts",
+  catalogosOnline: "app/components/pages/CatalogosOnlinePage.tsx",
   empresas: "app/lib/content/empresas.ts",
   consultores: "app/lib/content/consultores.ts",
   creadores: "app/lib/content/creadores.ts",

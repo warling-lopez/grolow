@@ -94,6 +94,14 @@ export const SEO: Record<RouteId, SeoTable> = {
     },
   },
 
+  catalogosOnline: {
+    es: {
+      title: "Catálogo online: qué es y qué negocios lo usan | Grolow",
+      description:
+        "Qué es un catálogo online, qué problema resuelve al vender por WhatsApp y qué negocios le sacan provecho. Con ejemplos reales, como La Perfum RD.",
+    },
+  },
+
   apps: {
     es: {
       title: "Desarrollo de aplicaciones móviles a medida | Grolow",

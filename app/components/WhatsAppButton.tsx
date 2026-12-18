@@ -23,6 +23,10 @@ const MESSAGES: Partial<Record<RouteId, { en: string; es: string }>> = {
     en: "Hi, I sell [product] and I'd like my catalog with WhatsApp orders",
     es: 'Hola, vendo [producto] y quiero mi catálogo con pedidos por WhatsApp',
   },
+  catalogosOnline: {
+    en: "Hi, I saw your page about online catalogs. I sell [product] and I'd like to know if a catalog fits me",
+    es: 'Hola, vi la página de catálogos online. Vendo [producto] y quiero saber si un catálogo me sirve',
+  },
   clinicas: {
     en: "Hi, I have a clinic and I'd like my patients to book online",
     es: 'Hola, tengo una clínica y quiero que mis pacientes agenden en línea',
