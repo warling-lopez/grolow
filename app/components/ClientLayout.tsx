@@ -31,6 +31,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     pathname?.toLowerCase().startsWith('/piropos') ||
     pathname?.startsWith('/para-yessica') ||
     pathname?.startsWith('/ceo-warling') ||
+    // Demos de catálogo para clientes (p. ej. /es/demos/catalogoJefferson).
+    /^\/(es|en)\/demos(\/|$)/.test(pathname ?? '') ||
     false;
   // El blog lleva su propio nav (ver BlogHeader).
   const blog = /^\/(es|en)\/blog(\/|$)/.test(pathname ?? '');

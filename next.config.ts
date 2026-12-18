@@ -61,6 +61,12 @@ const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
     destination: "/es/sitios-web-para-consultores",
   },
   { source: "/sitios-web-para-creadores", destination: "/es/sitios-web-para-creadores" },
+
+  // Demo de catálogo sin el /es. Las fuentes de `redirects` no distinguen
+  // mayúsculas, así que esta línea cubre también `/demos/catalogojefferson`;
+  // por eso mismo no se puede redirigir `/es/demos/catalogojefferson` a la
+  // versión con mayúscula: sería un bucle.
+  { source: "/demos/catalogoJefferson", destination: "/es/demos/catalogoJefferson" },
 ];
 
 const nextConfig: NextConfig = {
